@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  clock-timer:
+    build: .
+    container_name: clock-timer-prod
+    restart: unless-stopped
+    # If your app needs environment variables
+    # env_file:
+    #   - .env
+    # environment:
+    #   - ENV=production
+    # If your app serves HTTP
+    # ports:
+    #   - "8000:8000"
+    # volumes:
+    #   - ./data:/app/data
+    # If you need persistent data
+    # volumes:
+    #   - clock_timer_data:/app/data
+
+# volumes:
+#   clock_timer_data:
