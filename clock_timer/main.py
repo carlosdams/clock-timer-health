@@ -20,31 +20,37 @@ except ImportError:
     HAS_TKINTER = False
 
 
-class ProductivityTimer:
+class HealthTimer:
     """A timer that reminds users to stand up at regular intervals."""
 
     def __init__(self, interval_minutes: int = 30):
         self.interval_seconds = interval_minutes * 60
         self.is_running = False
+        self.is_paused = False
         self.timer_thread: Optional[threading.Thread] = None
         self.stop_event = threading.Event()
+        self.pause_event = threading.Event()
 
     def start(self):
-        """Start the productivity timer."""
+        """Start the health timer."""
         if self.is_running:
             print("Timer is already running!")
             return
 
         self.is_running = True
         self.stop_event.clear()
+        self.pause_event.clear()
+        self.remaining_seconds = self.interval_seconds
         self.timer_thread = threading.Thread(target=self._timer_loop, daemon=True)
         self.timer_thread.start()
 
-        print(f"🔔 Productivity timer started! You'll be reminded every {self.interval_seconds // 60} minutes.")
+        print(f"🔔 health timer started! You'll be reminded every {self.interval_seconds // 60} minutes.")
         print("Press Ctrl+C to stop the timer.")
+        print("Press Ctrl+Z to pause/resume the timer.")
+        self._print_remaining()
 
     def stop(self):
-        """Stop the productivity timer."""
+        """Stop the health timer."""
         if not self.is_running:
             print("Timer is not running.")
             return
@@ -55,17 +61,56 @@ class ProductivityTimer:
         if self.timer_thread and self.timer_thread.is_alive():
             self.timer_thread.join(timeout=1)
 
-        print("⏹️  Productivity timer stopped.")
+        print("⏹️  health timer stopped.")
+
+    def pause(self):
+        """Pause the health timer."""
+        if self.is_paused:
+            self.is_paused = False
+            self.pause_event.clear()
+            print("▶️  Timer resumed.")
+            self._print_remaining()
+        else:
+            self.is_paused = True
+            self.pause_event.set()
+            self._print_remaining()
+            print("⏸️  Timer paused. Press Ctrl+Z again to resume.")
+
+    def _format_time(self, seconds: float) -> str:
+        minutes, secs = divmod(int(round(seconds)), 60)
+        return f"{minutes:02d}:{secs:02d}"
+
+    def _print_remaining(self):
+        print(f"⏱️  Remaining: {self._format_time(self.remaining_seconds)}")
 
     def _timer_loop(self):
         """Main timer loop that runs in a separate thread."""
         while not self.stop_event.is_set():
-            # Wait for the interval
-            if self.stop_event.wait(self.interval_seconds):
-                break  # Stop event was set
+            interval_end = time.monotonic() + self.remaining_seconds
 
-            # Time to alert!
+            while not self.stop_event.is_set() and not self.is_paused:
+                now = time.monotonic()
+                if now >= interval_end:
+                    break
+
+                self.remaining_seconds = max(0.0, interval_end - now)
+                time.sleep(min(0.2, interval_end - now))
+
+            if self.stop_event.is_set():
+                break
+
+            if self.is_paused:
+                self.remaining_seconds = max(0.0, interval_end - time.monotonic())
+                while self.is_paused and not self.stop_event.is_set():
+                    time.sleep(0.1)
+                continue
+
+            # interval reached
+            self.remaining_seconds = 0
             self._show_notification()
+
+            # reset for next round
+            self.remaining_seconds = self.interval_seconds
 
     def _show_notification(self):
         """Show notification with sound and pop-up message."""
@@ -101,7 +146,7 @@ class ProductivityTimer:
                 # Show message box
                 messagebox.showinfo(
                     "Time to Stand Up!",
-                    "It's time to stand up and stretch!\n\nTake a 2-minute break to improve your health and productivity."
+                    "It's time to stand up and stretch!\n\nTake a 2-minute break to improve your health and health."
                 )
 
                 root.destroy()
@@ -112,10 +157,28 @@ class ProductivityTimer:
             print(f"Could not show popup: {e}")
 
 
+def setup_keyboard_listener(timer):
+    """Set up keyboard listener for Ctrl+Z on Windows."""
+    try:
+        import keyboard
+
+        def on_hotkey():
+            timer.pause()
+
+        # Register Ctrl+Z hotkey
+        keyboard.add_hotkey('ctrl+z', on_hotkey)
+        print("✓ Keyboard listener activated for Ctrl+Z")
+    except ImportError:
+        print("⚠️  'keyboard' library not found. Install with: pip install keyboard")
+        print("   Ctrl+Z pause functionality will not be available.")
+    except Exception as e:
+        print(f"⚠️  Could not set up keyboard listener: {e}")
+
+
 def main():
     """Run the clock timer application."""
     parser = argparse.ArgumentParser(
-        description="Clock Timer Productivity - Remind yourself to stand up regularly",
+        description="Clock Timer Health - Remind yourself to stand up regularly",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -135,7 +198,7 @@ Examples:
     parser.add_argument(
         '--version',
         action='version',
-        version='Clock Timer Productivity 0.1.0'
+        version='Clock Timer Health 0.1.0'
     )
 
     args = parser.parse_args()
@@ -149,7 +212,10 @@ Examples:
         print("⚠️  Warning: Very long interval ({args.interval} minutes). Consider shorter intervals for better health benefits.")
 
     # Create and start timer
-    timer = ProductivityTimer(args.interval)
+    timer = HealthTimer(args.interval)
+
+    # Set up keyboard listener for Ctrl+Z (Windows-specific)
+    setup_keyboard_listener(timer)
 
     try:
         timer.start()
