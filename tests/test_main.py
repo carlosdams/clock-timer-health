@@ -4,19 +4,19 @@ import time
 import threading
 from unittest.mock import patch, MagicMock
 
-from clock_timer.main import ProductivityTimer
+from clock_timer.main import HealthTimer
 
 
 def test_timer_initialization():
     """Test timer initializes with correct interval."""
-    timer = ProductivityTimer(interval_minutes=15)
+    timer = HealthTimer(interval_minutes=15)
     assert timer.interval_seconds == 15 * 60
     assert not timer.is_running
 
 
 def test_timer_start_stop():
     """Test timer can start and stop."""
-    timer = ProductivityTimer(interval_minutes=1)  # Short interval for testing
+    timer = HealthTimer(interval_minutes=1)  # Short interval for testing
 
     # Start timer
     timer.start()
@@ -37,7 +37,7 @@ def test_timer_start_stop():
 @patch('clock_timer.main.HAS_WINSOUND', True)
 def test_notification_with_mocks(mock_winsound, mock_tkinter):
     """Test notification methods are called."""
-    timer = ProductivityTimer(interval_minutes=1)
+    timer = HealthTimer(interval_minutes=1)
 
     with patch('clock_timer.main.winsound.Beep') as mock_beep, \
          patch('clock_timer.main.messagebox.showinfo') as mock_showinfo:
@@ -45,16 +45,29 @@ def test_notification_with_mocks(mock_winsound, mock_tkinter):
         timer._show_notification()
 
         # Check that sound and popup were attempted
-        mock_beep.assert_called_once_with(800, 1000)
+        mock_beep.assert_called_once_with(500, 1000)
         mock_showinfo.assert_called_once()
+
+
+def test_notification_counter_every_fourth():
+    """Test every 4th notification has the longer-break message."""
+    timer = HealthTimer(interval_minutes=1)
+
+    with patch.object(timer, '_play_sound'), patch.object(timer, '_show_popup'), patch('clock_timer.main.print') as mock_print:
+        for _ in range(4):
+            timer._show_notification()
+
+    assert timer.notification_count == 4
+    # ensure the 4th message is longer break text
+    assert any('longer break' in str(call.args[0]) for call in mock_print.call_args_list)
 
 
 def test_timer_validation():
     """Test timer interval validation."""
     # Valid intervals should work
-    timer = ProductivityTimer(interval_minutes=30)
+    timer = HealthTimer(interval_minutes=30)
     assert timer.interval_seconds == 1800
 
     # Very short interval
-    timer_short = ProductivityTimer(interval_minutes=1)
+    timer_short = HealthTimer(interval_minutes=1)
     assert timer_short.interval_seconds == 60

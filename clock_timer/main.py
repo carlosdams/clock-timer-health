@@ -27,6 +27,7 @@ class HealthTimer:
         self.interval_seconds = interval_minutes * 60
         self.is_running = False
         self.is_paused = False
+        self.notification_count = 0
         self.timer_thread: Optional[threading.Thread] = None
         self.stop_event = threading.Event()
         self.pause_event = threading.Event()
@@ -114,13 +115,18 @@ class HealthTimer:
 
     def _show_notification(self):
         """Show notification with sound and pop-up message."""
+        self.notification_count += 1
+
         # Play sound alert
         self._play_sound()
 
         # Show pop-up notification
         self._show_popup()
 
-        print("🔔 TIME TO STAND UP! Take a break and stretch!")
+        if self.notification_count % 4 == 0:
+            print("🔔 TIME TO STAND UP! Take a longer break")
+        else:
+            print("🔔 TIME TO STAND UP! Take a break and stretch!")
 
     def _play_sound(self):
         """Play a sound alert."""
