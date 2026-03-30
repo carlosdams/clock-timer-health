@@ -1,2 +1,177 @@
-# clock-timer-health
-A timer to remind me of standing up more often and better than the built-in Clock app of Windows
+# Clock Timer Health
+
+A Python-based health timer that reminds you to stand up and take breaks at regular intervals. Designed to improve your health and productivity by encouraging movement throughout the day.
+
+## Features
+
+- ⏱️ **Customizable Intervals**: Set reminder intervals from 1 minute to 240 minutes (4 hours)
+- 🔔 **Desktop Notifications**: Visual popups with sound alerts to grab your attention
+- 🎨 **Color-Coded Breaks**:
+  - Light blue for regular 2-minute stretch breaks
+  - Light red for longer 10-minute movement breaks (every 4th notification)
+- ⏸️ **Pause/Resume**: Press `Ctrl+Z` to pause and resume the timer
+- 🖥️ **Cross-Platform**: Works on Windows, macOS, and Linux
+- ⚡ **Lightweight**: Minimal dependencies, runs efficiently in the background
+
+## Requirements
+
+- Python 3.11 or newer
+- Windows, macOS, or Linux
+
+## Installation
+
+### Using PDM (Recommended)
+
+```bash
+# Clone the repository
+git clone https://github.com/carlosdams/clock-timer-health.git
+cd clock-timer-health
+
+# Install with PDM
+pdm install
+
+# Run the timer
+pdm run python -m clock_timer.main
+```
+
+### Manual Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/carlosdams/clock-timer-health.git
+cd clock-timer-health
+
+# Create a virtual environment
+python -m venv venv
+
+# Activate the virtual environment
+# On Windows:
+venv\Scripts\activate
+# On macOS/Linux:
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the timer
+python -m clock_timer.main
+```
+
+## Usage
+
+### Basic Usage
+
+Start the timer with the default 15-minute interval:
+
+```bash
+python -m clock_timer.main
+```
+
+### Custom Intervals
+
+Specify a custom interval in minutes:
+
+```bash
+# 30-minute intervals
+python -m clock_timer.main --interval 30
+
+# 45-minute intervals
+python -m clock_timer.main --interval 45
+
+# 1-hour intervals
+python -m clock_timer.main --interval 60
+```
+
+### Controls
+
+- **Stop Timer**: Press `Ctrl+C`
+- **Pause/Resume**: Press `Ctrl+Z`
+
+### Output Example
+
+```
+🔔 health timer started! You'll be reminded every 15 minutes.
+Press Ctrl+C to stop the timer.
+Press Ctrl+Z to pause/resume the timer.
+⏱️  Remaining: 15:00
+
+🔔 TIME TO STAND UP! Take a break and stretch! (3 notifications before long break)
+```
+
+## Configuration
+
+### Default Settings
+
+- **Interval**: 15 minutes
+- **Break Duration**: 2 minutes for regular breaks, 10 minutes for long breaks
+- **Notification Frequency**: Every 15 minutes (customizable)
+- **Long Break**: Triggers every 4 notifications
+
+### Sound
+
+The timer plays a 500 Hz beep for 1 second on Windows. On other platforms, it uses the system bell character.
+
+## Development
+
+### Running Tests
+
+```bash
+# Run all tests
+pdm run pytest tests/
+
+# Run tests with verbose output
+pdm run pytest tests/ -v
+```
+
+### Project Structure
+
+```
+clock-timer-health/
+├── clock_timer/
+│   ├── __init__.py
+│   └── main.py           # Main timer application
+├── tests/
+│   ├── __init__.py
+│   └── test_main.py      # Unit tests
+├── pyproject.toml        # Project configuration
+├── pdm.lock              # Dependency lock file
+└── README.md             # This file
+```
+
+### Code Quality
+
+The project uses:
+- **Black** for code formatting
+- **Ruff** for linting
+- **MyPy** for type checking
+- **Pytest** for unit testing
+
+To run quality checks:
+
+```bash
+pdm run black clock_timer tests
+pdm run ruff check clock_timer tests
+pdm run mypy clock_timer
+```
+
+## How It Works
+
+1. **Timer Loop**: Runs in a background thread to avoid blocking the main application
+2. **Notifications**: Every interval, a desktop popup appears with a sound alert
+3. **Break Tracking**: Keeps track of notifications to trigger longer breaks every 4 times
+4. **Pause State**: Uses threading events to smoothly pause and resume without losing time
+
+## Contributing
+
+Contributions are welcome! Feel free to:
+- Report bugs
+- Suggest features
+- Submit pull requests
+
+## License
+
+This project is licensed under the MIT License. See the LICENSE file for details.
+
+## Author
+
+Carlos Dams - [GitHub](https://github.com/carlosdams)

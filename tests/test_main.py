@@ -40,13 +40,13 @@ def test_notification_with_mocks():
     with patch('clock_timer.main.HAS_TKINTER', True), \
          patch('clock_timer.main.HAS_WINSOUND', True), \
          patch('clock_timer.main.winsound.Beep') as mock_beep, \
-         patch('clock_timer.main.messagebox.showinfo') as mock_showinfo:
+         patch.object(timer, '_show_popup'):
 
         timer._show_notification()
 
         # Check that sound and popup were attempted
         mock_beep.assert_called_once_with(500, 1000)
-        mock_showinfo.assert_called_once()
+        timer._show_popup.assert_called_once()
 
 
 def test_notification_counter_every_fourth():
@@ -56,15 +56,16 @@ def test_notification_counter_every_fourth():
     with patch('clock_timer.main.HAS_TKINTER', True), \
          patch('clock_timer.main.HAS_WINSOUND', True), \
          patch('clock_timer.main.winsound.Beep'), \
-         patch('clock_timer.main.messagebox.showinfo') as mock_showinfo, \
+         patch.object(timer, '_show_popup') as mock_popup, \
          patch('clock_timer.main.print') as mock_print:
 
         for _ in range(4):
             timer._show_notification()
 
-    assert timer.notification_count == 0
-    assert mock_showinfo.call_args_list[-1][0][1].startswith("Time to stand up and take a longer break")
-    assert any('longer break' in str(call.args[0]) for call in mock_print.call_args_list)
+        assert timer.notification_count == 0
+        # Verify the 4th notification (long break) was called with LONG BREAK title
+        assert mock_popup.call_args_list[-1][0][0] == "LONG BREAK"
+        assert any('longer break' in str(call.args[0]) for call in mock_print.call_args_list)
 
 
 def test_timer_validation():

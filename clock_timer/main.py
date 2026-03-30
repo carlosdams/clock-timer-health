@@ -23,7 +23,7 @@ except ImportError:
 class HealthTimer:
     """A timer that reminds users to stand up at regular intervals."""
 
-    def __init__(self, interval_minutes: int = 30):
+    def __init__(self, interval_minutes: int = 15):
         self.interval_seconds = interval_minutes * 60
         self.is_running = False
         self.is_paused = False
@@ -123,7 +123,7 @@ class HealthTimer:
             popup_title = "LONG BREAK"
             popup_text = (
                 "Stand up and take a longer break!\n\n"
-                "Use this opportunity for a 10-minute movement session. "
+                "Walk and move for 10 minutes."
             )
         else:
             remaining = 4 - self.notification_count
@@ -139,23 +139,65 @@ class HealthTimer:
             )
 
         self._play_sound()
-        self._show_popup(popup_title, popup_text)
+        bg_color = '#FFB6C1' if is_long_break else '#ADD8E6'
+        self._show_popup(popup_title, popup_text, bg_color=bg_color)
         print(console_message)
 
         if is_long_break:
             self.notification_count = 0
 
-    def _show_popup(self, title: str, text: str):
-        """Show a pop-up notification message."""
+    def _show_popup(self, title: str, text: str, bg_color: str = '#f0f0f0'):
+        """Show a custom pop-up notification message with customizable background color."""
         try:
             if HAS_TKINTER:
                 # Create a hidden root window
                 root = tk.Tk()
                 root.withdraw()  # Hide the main window
-                root.attributes('-topmost', True)  # Bring to front
 
-                # Show message box
-                messagebox.showinfo(title, text)
+                # Create custom dialog
+                dialog = tk.Toplevel(root)
+                dialog.title(title)
+                dialog.geometry("360x180")  # Set size
+                dialog.attributes('-topmost', True)  # Bring to front
+                dialog.resizable(False, False)  # Prevent resizing
+
+                # Configure background color
+                dialog.configure(bg=bg_color)
+
+                # Create label for message
+                message_label = tk.Label(
+                    dialog,
+                    text=text,
+                    bg=bg_color,  # Match dialog background
+                    fg='#000000',  # Black text
+                    font=('Roboto', 12),
+                    wraplength=350,
+                    justify='left'
+                )
+                message_label.pack(pady=20, padx=20)
+
+                # Create OK button
+                ok_button = tk.Button(
+                    dialog,
+                    text="OK",
+                    command=dialog.destroy,
+                    bg="#84C686",  # Green background
+                    fg='white',    # White text
+                    font=('Roboto', 10, 'bold'),
+                    width=10
+                )
+                ok_button.pack(pady=(0, 20))
+
+                # Center the dialog on screen
+                dialog.update_idletasks()
+                x = (dialog.winfo_screenwidth() // 2) - (dialog.winfo_width() // 2)
+                y = (dialog.winfo_screenheight() // 2) - (dialog.winfo_height() // 2)
+                dialog.geometry(f"+{x}+{y}")
+
+                # Make it modal (blocks until closed)
+                dialog.grab_set()
+                dialog.focus_set()
+                dialog.wait_window()
 
                 root.destroy()
             else:
@@ -202,7 +244,7 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python -m clock_timer.main              # Start with default 30-minute intervals
+  python -m clock_timer.main              # Start with default 15-minute intervals
   python -m clock_timer.main --interval 45  # Start with 45-minute intervals
   python -m clock_timer.main --interval 60  # Start with 1-hour intervals
         """
@@ -211,8 +253,8 @@ Examples:
     parser.add_argument(
         '--interval',
         type=int,
-        default=30,
-        help='Timer interval in minutes (default: 30)'
+        default=15,
+        help='Timer interval in minutes (default: 15)'
     )
 
     parser.add_argument(
@@ -228,8 +270,8 @@ Examples:
         print("❌ Error: Interval must be at least 1 minute.")
         sys.exit(1)
 
-    if args.interval > 480:  # 8 hours
-        print("⚠️  Warning: Very long interval ({args.interval} minutes). Consider shorter intervals for better health benefits.")
+    if args.interval > 240:  # 4 hours
+        print(f"⚠️  Warning: Very long interval ({args.interval} minutes). Consider shorter intervals for better health benefits.")
 
     # Create and start timer
     timer = HealthTimer(args.interval)

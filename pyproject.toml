@@ -1,23 +1,21 @@
 [project]
-name = "clock-timer-productivity"
+name = "clock-timer-health"
 version = "0.1.0"
 description = "A timer to remind you to stand up more often and better than the built-in Clock app"
 authors = [{name = "Carlos Dams", email = "your-email@example.com"}]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 readme = "README.md"
 license = {text = "MIT"}
-keywords = ["timer", "productivity", "clock"]
+keywords = ["timer", "health", "clock"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: End Users/Desktop",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
-dependencies = ["keyboard>=0.13.5", "pytest>=8.4.2"]
+dependencies = ["keyboard>=0.13.5"]
 
 [project.optional-dependencies]
 sound = [
@@ -41,10 +39,6 @@ build-backend = "pdm.backend"
 [tool.pdm]
 version = {source = "file", path = "clock_timer/__init__.py"}
 
-[tool.pdm.dev-dependencies]
-test = ["pytest>=7.0.0", "pytest-cov>=4.0.0"]
-lint = ["black>=23.0.0", "ruff>=0.1.0", "mypy>=1.0.0"]
-
 [tool.black]
 line-length = 100
 target-version = ["py312"]
@@ -62,4 +56,3 @@ disallow_untyped_defs = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=clock_timer --cov-report=term-local"
