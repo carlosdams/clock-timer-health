@@ -27,6 +27,18 @@ A Python-based health timer that reminds you to stand up and take breaks at regu
 git clone https://github.com/carlosdams/clock-timer-health.git
 cd clock-timer-health
 
+# Create a virtual environment
+python -m venv venv
+
+# Activate the virtual environment
+# On Windows:
+venv\Scripts\activate
+# On macOS/Linux:
+source venv/bin/activate
+
+#Install PDM
+python -m pip install pdm
+
 # Install with PDM
 pdm install
 
@@ -56,6 +68,29 @@ pip install -r requirements.txt
 # Run the timer
 python -m clock_timer.main
 ```
+
+## Building an Executable (Windows)
+
+To create a standalone `.exe` file that doesn't require Python to be installed:
+
+### Automatic Build (Easiest)
+
+Simply double-click `build.bat` in the project root. The executable will be created in the `dist` folder.
+
+### Manual Build
+
+```bash
+# Install PyInstaller
+pdm add --dev pyinstaller
+
+# Build the executable
+pyinstaller clock_timer.spec
+```
+
+After building, you'll find `Clock-Timer-Health.exe` in the `dist/` folder. You can:
+- Run it directly
+- Create a shortcut on your desktop
+- Share it with others (no Python installation required)
 
 ## Usage
 
@@ -133,6 +168,8 @@ clock-timer-health/
 ├── tests/
 │   ├── __init__.py
 │   └── test_main.py      # Unit tests
+├── clock_timer.spec      # PyInstaller configuration
+├── build.bat             # Build script for creating executable
 ├── pyproject.toml        # Project configuration
 ├── pdm.lock              # Dependency lock file
 └── README.md             # This file

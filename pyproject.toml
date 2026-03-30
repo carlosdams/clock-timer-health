@@ -3,7 +3,7 @@ name = "clock-timer-health"
 version = "0.1.0"
 description = "A timer to remind you to stand up more often and better than the built-in Clock app"
 authors = [{name = "Carlos Dams", email = "your-email@example.com"}]
-requires-python = ">=3.11"
+requires-python = "<3.13,>=3.11"
 readme = "README.md"
 license = {text = "MIT"}
 keywords = ["timer", "health", "clock"]
@@ -15,7 +15,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
-dependencies = ["keyboard>=0.13.5"]
+dependencies = ["keyboard>=0.13.5", "setuptools>=82.0.1"]
 
 [project.optional-dependencies]
 sound = [
@@ -27,6 +27,8 @@ dev = [
     "black>=23.0.0",
     "ruff>=0.1.0",
     "mypy>=1.0.0",
+    "pyinstaller>=6.0.0",
+    "setuptools>=65.0.0",
 ]
 
 [project.scripts]
