@@ -116,17 +116,53 @@ class HealthTimer:
     def _show_notification(self):
         """Show notification with sound and pop-up message."""
         self.notification_count += 1
+        is_long_break = self.notification_count == 4
 
-        # Play sound alert
-        self._play_sound()
-
-        # Show pop-up notification
-        self._show_popup()
-
-        if self.notification_count % 4 == 0:
-            print("🔔 TIME TO STAND UP! Take a longer break")
+        if is_long_break:
+            console_message = "🔔 TIME TO STAND UP! Take a longer break"
+            popup_title = "LONG BREAK"
+            popup_text = (
+                "Stand up and take a longer break!\n\n"
+                "Use this opportunity for a 10-minute movement session. "
+            )
         else:
-            print("🔔 TIME TO STAND UP! Take a break and stretch!")
+            remaining = 4 - self.notification_count
+            console_message = (
+                f"🔔 TIME TO STAND UP! Take a break and stretch! "
+                f"({remaining} notifications before long break)"
+            )
+            popup_title = "Time to Stand Up!"
+            popup_text = (
+                "Stand up and stretch!\n"
+                "Take a 2-minute break to improve your health.\n\n"
+                f"{remaining} notifications before the next long break"
+            )
+
+        self._play_sound()
+        self._show_popup(popup_title, popup_text)
+        print(console_message)
+
+        if is_long_break:
+            self.notification_count = 0
+
+    def _show_popup(self, title: str, text: str):
+        """Show a pop-up notification message."""
+        try:
+            if HAS_TKINTER:
+                # Create a hidden root window
+                root = tk.Tk()
+                root.withdraw()  # Hide the main window
+                root.attributes('-topmost', True)  # Bring to front
+
+                # Show message box
+                messagebox.showinfo(title, text)
+
+                root.destroy()
+            else:
+                # Fallback: print to console
+                print(f"🔔 POPUP: {text}")
+        except Exception as e:
+            print(f"Could not show popup: {e}")
 
     def _play_sound(self):
         """Play a sound alert."""
@@ -140,30 +176,8 @@ class HealthTimer:
         except Exception as e:
             print(f"Could not play sound: {e}")
 
-    def _show_popup(self):
-        """Show a pop-up notification message."""
-        try:
-            if HAS_TKINTER:
-                # Create a hidden root window
-                root = tk.Tk()
-                root.withdraw()  # Hide the main window
-                root.attributes('-topmost', True)  # Bring to front
-
-                # Show message box
-                messagebox.showinfo(
-                    "Time to Stand Up!",
-                    "It's time to stand up and stretch!\n\nTake a 2-minute break to improve your health and health."
-                )
-
-                root.destroy()
-            else:
-                # Fallback: print to console
-                print("🔔 POPUP: Time to stand up and stretch!")
-        except Exception as e:
-            print(f"Could not show popup: {e}")
-
-
 def setup_keyboard_listener(timer):
+
     """Set up keyboard listener for Ctrl+Z on Windows."""
     try:
         import keyboard

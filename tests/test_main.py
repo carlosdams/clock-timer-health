@@ -33,13 +33,13 @@ def test_timer_start_stop():
         timer.timer_thread.join(timeout=1)
 
 
-@patch('clock_timer.main.HAS_TKINTER', True)
-@patch('clock_timer.main.HAS_WINSOUND', True)
-def test_notification_with_mocks(mock_winsound, mock_tkinter):
+def test_notification_with_mocks():
     """Test notification methods are called."""
     timer = HealthTimer(interval_minutes=1)
 
-    with patch('clock_timer.main.winsound.Beep') as mock_beep, \
+    with patch('clock_timer.main.HAS_TKINTER', True), \
+         patch('clock_timer.main.HAS_WINSOUND', True), \
+         patch('clock_timer.main.winsound.Beep') as mock_beep, \
          patch('clock_timer.main.messagebox.showinfo') as mock_showinfo:
 
         timer._show_notification()
@@ -50,15 +50,20 @@ def test_notification_with_mocks(mock_winsound, mock_tkinter):
 
 
 def test_notification_counter_every_fourth():
-    """Test every 4th notification has the longer-break message."""
+    """Test every 4th notification has the longer-break message and counter cycles."""
     timer = HealthTimer(interval_minutes=1)
 
-    with patch.object(timer, '_play_sound'), patch.object(timer, '_show_popup'), patch('clock_timer.main.print') as mock_print:
+    with patch('clock_timer.main.HAS_TKINTER', True), \
+         patch('clock_timer.main.HAS_WINSOUND', True), \
+         patch('clock_timer.main.winsound.Beep'), \
+         patch('clock_timer.main.messagebox.showinfo') as mock_showinfo, \
+         patch('clock_timer.main.print') as mock_print:
+
         for _ in range(4):
             timer._show_notification()
 
-    assert timer.notification_count == 4
-    # ensure the 4th message is longer break text
+    assert timer.notification_count == 0
+    assert mock_showinfo.call_args_list[-1][0][1].startswith("Time to stand up and take a longer break")
     assert any('longer break' in str(call.args[0]) for call in mock_print.call_args_list)
 
 

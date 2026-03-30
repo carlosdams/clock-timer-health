@@ -17,7 +17,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
-dependencies = ["keyboard>=0.13.5"]
+dependencies = ["keyboard>=0.13.5", "pytest>=8.4.2"]
 
 [project.optional-dependencies]
 sound = [
