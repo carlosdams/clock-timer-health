@@ -8,7 +8,7 @@ A Python-based health timer that reminds you to stand up and take breaks at regu
 - 🔔 **Desktop Notifications**: Visual popups with sound alerts to grab your attention
 - 🎨 **Color-Coded Breaks**:
   - Light blue for regular 2-minute stretch breaks
-  - Light red for longer 10-minute movement breaks (every 4th notification)
+  - Light red for longer 10-minute movement breaks (every 4 notifications by default, customizable)
 - ⏸️ **Pause/Resume**: Press `Ctrl+Z` to pause and resume the timer
 - 🖥️ **Cross-Platform**: Works on Windows, macOS, and Linux
 - ⚡ **Lightweight**: Minimal dependencies, runs efficiently in the background
@@ -117,6 +117,18 @@ python -m clock_timer.main --interval 45
 python -m clock_timer.main --interval 60
 ```
 
+### Custom Rounds
+
+Specify the number of notifications before a long break:
+
+```bash
+# Long break every 3 notifications
+python -m clock_timer.main --rounds 3
+
+# Long break every 6 notifications
+python -m clock_timer.main --rounds 6
+```
+
 ### Controls
 
 - **Stop Timer**: Press `Ctrl+C`
@@ -140,7 +152,7 @@ Press Ctrl+Z to pause/resume the timer.
 - **Interval**: 15 minutes
 - **Break Duration**: 2 minutes for regular breaks, 10 minutes for long breaks
 - **Notification Frequency**: Every 15 minutes (customizable)
-- **Long Break**: Triggers every 4 notifications
+- **Long Break**: Triggers every 4 notifications (customizable with --rounds)
 
 ### Sound
 

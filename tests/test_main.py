@@ -12,6 +12,7 @@ def test_timer_initialization():
     timer = HealthTimer(interval_minutes=15)
     assert timer.interval_seconds == 15 * 60
     assert not timer.is_running
+    assert timer.rounds_before_long_break == 4  # default value
 
 
 def test_timer_start_stop():
@@ -66,6 +67,28 @@ def test_notification_counter_every_fourth():
         # Verify the 4th notification (long break) was called with LONG BREAK title
         assert mock_popup.call_args_list[-1][0][0] == "LONG BREAK"
         assert any('longer break' in str(call.args[0]) for call in mock_print.call_args_list)
+
+
+def test_custom_rounds():
+    """Test timer with custom rounds before long break."""
+    timer = HealthTimer(interval_minutes=1, rounds_before_long_break=3)
+
+    with patch('clock_timer.main.HAS_TKINTER', True), \
+         patch('clock_timer.main.HAS_WINSOUND', True), \
+         patch('clock_timer.main.winsound.Beep'), \
+         patch.object(timer, '_show_popup') as mock_popup:
+
+        # First two notifications should be regular
+        timer._show_notification()
+        assert timer.notification_count == 1
+
+        timer._show_notification()
+        assert timer.notification_count == 2
+
+        # Third should be long break and reset counter
+        timer._show_notification()
+        assert timer.notification_count == 0
+        assert mock_popup.call_args_list[-1][0][0] == "LONG BREAK"
 
 
 def test_timer_validation():

@@ -23,11 +23,12 @@ except ImportError:
 class HealthTimer:
     """A timer that reminds users to stand up at regular intervals."""
 
-    def __init__(self, interval_minutes: int = 15):
+    def __init__(self, interval_minutes: int = 15, rounds_before_long_break: int = 4):
         self.interval_seconds = interval_minutes * 60
         self.is_running = False
         self.is_paused = False
         self.notification_count = 0
+        self.rounds_before_long_break = rounds_before_long_break
         self.timer_thread: Optional[threading.Thread] = None
         self.stop_event = threading.Event()
         self.pause_event = threading.Event()
@@ -116,7 +117,7 @@ class HealthTimer:
     def _show_notification(self):
         """Show notification with sound and pop-up message."""
         self.notification_count += 1
-        is_long_break = self.notification_count == 4
+        is_long_break = self.notification_count == self.rounds_before_long_break
 
         if is_long_break:
             console_message = "🔔 TIME TO STAND UP! Take a longer break"
@@ -126,7 +127,7 @@ class HealthTimer:
                 "Walk and move for 10 minutes."
             )
         else:
-            remaining = 4 - self.notification_count
+            remaining = self.rounds_before_long_break - self.notification_count
             console_message = (
                 f"🔔 TIME TO STAND UP! Take a break and stretch! "
                 f"({remaining} notifications before long break)"
@@ -258,6 +259,13 @@ Examples:
     )
 
     parser.add_argument(
+        '--rounds',
+        type=int,
+        default=4,
+        help='Number of notification rounds before a long break (default: 4)'
+    )
+
+    parser.add_argument(
         '--version',
         action='version',
         version='Clock Timer Health 0.1.0'
@@ -273,8 +281,13 @@ Examples:
     if args.interval > 240:  # 4 hours
         print(f"⚠️  Warning: Very long interval ({args.interval} minutes). Consider shorter intervals for better health benefits.")
 
+    # Validate rounds
+    if args.rounds < 1:
+        print("❌ Error: Rounds must be at least 1.")
+        sys.exit(1)
+
     # Create and start timer
-    timer = HealthTimer(args.interval)
+    timer = HealthTimer(args.interval, rounds_before_long_break=args.rounds)
 
     # Set up keyboard listener for Ctrl+Z (Windows-specific)
     setup_keyboard_listener(timer)
