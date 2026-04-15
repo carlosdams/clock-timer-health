@@ -48,7 +48,7 @@ class HealthTimer:
 
         print(f"🔔 health timer started! You'll be reminded every {self.interval_seconds // 60} minutes.")
         print("Press Ctrl+C to stop the timer.")
-        print("Press Ctrl+Z to pause/resume the timer.")
+        print("Press Ctrl+Shift+Z to pause/resume the timer.")
         self._print_remaining()
 
     def stop(self):
@@ -76,7 +76,7 @@ class HealthTimer:
             self.is_paused = True
             self.pause_event.set()
             self._print_remaining()
-            print("⏸️  Timer paused. Press Ctrl+Z again to resume.")
+            print("⏸️  Timer paused. Press Ctrl+Shift+Z again to resume.")
 
     def _format_time(self, seconds: float) -> str:
         minutes, secs = divmod(int(round(seconds)), 60)
@@ -221,19 +221,19 @@ class HealthTimer:
 
 def setup_keyboard_listener(timer):
 
-    """Set up keyboard listener for Ctrl+Z on Windows."""
+    """Set up keyboard listener for Ctrl+Shift+Z on Windows."""
     try:
         import keyboard
 
         def on_hotkey():
             timer.pause()
 
-        # Register Ctrl+Z hotkey
-        keyboard.add_hotkey('ctrl+z', on_hotkey)
-        print("✓ Keyboard listener activated for Ctrl+Z")
+        # Register Ctrl+Shift+Z hotkey
+        keyboard.add_hotkey('ctrl+shift+z', on_hotkey)
+        print("✓ Keyboard listener activated for Ctrl+Shift+Z")
     except ImportError:
         print("⚠️  'keyboard' library not found. Install with: pip install keyboard")
-        print("   Ctrl+Z pause functionality will not be available.")
+        print("   Ctrl+Shift+Z pause functionality will not be available.")
     except Exception as e:
         print(f"⚠️  Could not set up keyboard listener: {e}")
 
@@ -289,7 +289,7 @@ Examples:
     # Create and start timer
     timer = HealthTimer(args.interval, rounds_before_long_break=args.rounds)
 
-    # Set up keyboard listener for Ctrl+Z (Windows-specific)
+    # Set up keyboard listener for Ctrl+Shift+Z (Windows-specific)
     setup_keyboard_listener(timer)
 
     try:
