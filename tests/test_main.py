@@ -1,8 +1,9 @@
 """Tests for main module."""
 
+import sys
 import time
 import threading
-from unittest.mock import patch, MagicMock
+from unittest.mock import ANY, MagicMock, patch
 
 from clock_timer.main import HealthTimer
 
@@ -100,3 +101,34 @@ def test_timer_validation():
     # Very short interval
     timer_short = HealthTimer(interval_minutes=1)
     assert timer_short.interval_seconds == 60
+
+
+def test_skip_round_triggers_notification():
+    """Test that skip_round triggers the timer notification immediately."""
+    timer = HealthTimer(interval_minutes=1)
+    notification_fired = threading.Event()
+
+    def fake_notification():
+        notification_fired.set()
+
+    with patch.object(timer, '_show_notification', side_effect=fake_notification):
+        timer.start()
+        timer.skip_round()
+        assert notification_fired.wait(timeout=1)
+        timer.stop()
+
+
+def test_setup_keyboard_listener_registers_hotkeys():
+    """Test that keyboard hotkeys are registered when keyboard module is available."""
+    timer = HealthTimer(interval_minutes=1)
+    fake_keyboard = MagicMock()
+    fake_keyboard.add_hotkey = MagicMock()
+
+    with patch.dict(sys.modules, {'keyboard': fake_keyboard}):
+        from clock_timer.main import setup_keyboard_listener
+
+        setup_keyboard_listener(timer)
+
+    assert fake_keyboard.add_hotkey.call_count == 2
+    fake_keyboard.add_hotkey.assert_any_call('ctrl+shift+z', ANY)
+    fake_keyboard.add_hotkey.assert_any_call('ctrl+shift+i', ANY)

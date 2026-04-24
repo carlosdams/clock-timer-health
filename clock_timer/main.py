@@ -32,6 +32,7 @@ class HealthTimer:
         self.timer_thread: Optional[threading.Thread] = None
         self.stop_event = threading.Event()
         self.pause_event = threading.Event()
+        self.skip_event = threading.Event()
 
     def start(self):
         """Start the health timer."""
@@ -42,6 +43,7 @@ class HealthTimer:
         self.is_running = True
         self.stop_event.clear()
         self.pause_event.clear()
+        self.skip_event.clear()
         self.remaining_seconds = self.interval_seconds
         self.timer_thread = threading.Thread(target=self._timer_loop, daemon=True)
         self.timer_thread.start()
@@ -49,6 +51,7 @@ class HealthTimer:
         print(f"🔔 health timer started! You'll be reminded every {self.interval_seconds // 60} minutes.")
         print("Press Ctrl+C to stop the timer.")
         print("Press Ctrl+Shift+Z to pause/resume the timer.")
+        print("Press Ctrl+Shift+I to skip to the next round.")
         self._print_remaining()
 
     def stop(self):
@@ -78,6 +81,18 @@ class HealthTimer:
             self._print_remaining()
             print("⏸️  Timer paused. Press Ctrl+Shift+Z again to resume.")
 
+    def skip_round(self):
+        """Skip to the next round immediately."""
+        if not self.is_running:
+            print("Timer is not running.")
+            return
+
+        self.skip_event.set()
+        if self.is_paused:
+            self.is_paused = False
+            self.pause_event.clear()
+        print("⏭️  Skipping to next round...")
+
     def _format_time(self, seconds: float) -> str:
         minutes, secs = divmod(int(round(seconds)), 60)
         return f"{minutes:02d}:{secs:02d}"
@@ -90,7 +105,7 @@ class HealthTimer:
         while not self.stop_event.is_set():
             interval_end = time.monotonic() + self.remaining_seconds
 
-            while not self.stop_event.is_set() and not self.is_paused:
+            while not self.stop_event.is_set() and not self.is_paused and not self.skip_event.is_set():
                 now = time.monotonic()
                 if now >= interval_end:
                     break
@@ -101,13 +116,19 @@ class HealthTimer:
             if self.stop_event.is_set():
                 break
 
-            if self.is_paused:
+            if self.skip_event.is_set():
+                self.skip_event.clear()
+            elif self.is_paused:
                 self.remaining_seconds = max(0.0, interval_end - time.monotonic())
-                while self.is_paused and not self.stop_event.is_set():
+                while self.is_paused and not self.stop_event.is_set() and not self.skip_event.is_set():
                     time.sleep(0.1)
-                continue
 
-            # interval reached
+                if self.skip_event.is_set():
+                    self.skip_event.clear()
+                if self.is_paused:
+                    continue
+
+            # interval reached or requested skip
             self.remaining_seconds = 0
             self._show_notification()
 
@@ -221,19 +242,24 @@ class HealthTimer:
 
 def setup_keyboard_listener(timer):
 
-    """Set up keyboard listener for Ctrl+Shift+Z on Windows."""
+    """Set up keyboard listener for Ctrl+Shift+Z and Ctrl+Shift+I on Windows."""
     try:
         import keyboard
 
-        def on_hotkey():
+        def on_hotkey_pause():
             timer.pause()
 
-        # Register Ctrl+Shift+Z hotkey
-        keyboard.add_hotkey('ctrl+shift+z', on_hotkey)
-        print("✓ Keyboard listener activated for Ctrl+Shift+Z")
+        def on_hotkey_skip():
+            timer.skip_round()
+
+        # Register Ctrl+Shift+Z hotkey for pause/resume
+        keyboard.add_hotkey('ctrl+shift+z', on_hotkey_pause)
+        # Register Ctrl+Shift+I hotkey for skip round
+        keyboard.add_hotkey('ctrl+shift+i', on_hotkey_skip)
+        print("✓ Keyboard listener activated for Ctrl+Shift+Z (pause/resume) and Ctrl+Shift+I (skip round)")
     except ImportError:
         print("⚠️  'keyboard' library not found. Install with: pip install keyboard")
-        print("   Ctrl+Shift+Z pause functionality will not be available.")
+        print("   Ctrl+Shift+Z pause/resume and Ctrl+Shift+I skip functionality will not be available.")
     except Exception as e:
         print(f"⚠️  Could not set up keyboard listener: {e}")
 

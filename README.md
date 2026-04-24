@@ -10,6 +10,7 @@ A Python-based health timer that reminds you to stand up and take breaks at regu
   - Light blue for regular 2-minute stretch breaks
   - Light red for longer 10-minute movement breaks (every 4 notifications by default, customizable)
 - ⏸️ **Pause/Resume**: Press `Ctrl+Shift+Z` to pause and resume the timer
+- ⏭️ **Skip to Next Round**: Press `Ctrl+Shift+I` to jump immediately to the next reminder round
 - 🖥️ **Cross-Platform**: Works on Windows, macOS, and Linux
 - ⚡ **Lightweight**: Minimal dependencies, runs efficiently in the background
 
@@ -133,6 +134,7 @@ python -m clock_timer.main --rounds 6
 
 - **Stop Timer**: Press `Ctrl+C`
 - **Pause/Resume**: Press `Ctrl+Shift+Z`
+- **Skip to Next Round**: Press `Ctrl+Shift+I`
 
 ### Output Example
 
@@ -140,6 +142,7 @@ python -m clock_timer.main --rounds 6
 🔔 health timer started! You'll be reminded every 15 minutes.
 Press Ctrl+C to stop the timer.
 Press Ctrl+Shift+Z to pause/resume the timer.
+Press Ctrl+Shift+I to skip to the next round.
 ⏱️  Remaining: 15:00
 
 🔔 TIME TO STAND UP! Take a break and stretch! (3 notifications before long break)
