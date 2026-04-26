@@ -16,7 +16,7 @@ A Python-based health timer that reminds you to stand up and take breaks at regu
 
 ## Requirements
 
-- Python 3.11 or newer
+- Python 3.12
 - Windows, macOS, or Linux
 
 ## Installation

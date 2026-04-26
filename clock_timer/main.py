@@ -127,6 +127,7 @@ class HealthTimer:
                     self.skip_event.clear()
                 if self.is_paused:
                     continue
+                continue
 
             # interval reached or requested skip
             self.remaining_seconds = 0
