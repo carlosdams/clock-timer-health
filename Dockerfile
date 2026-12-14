@@ -1,5 +1,5 @@
-# Use Python 3.12 slim image
-FROM python:3.12-slim
+# Use the requested Python 3.14.11 runtime
+FROM python:3.14.11-slim
 
 # Set working directory
 WORKDIR /app
